@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>健康食光日記 - 衛寶熊</title>
+  <style>
+    :root {
+      --bg: #fff7df;
+      --card: #ffffff;
+      --mint: #e5f2e9;
+      --green: #638c76;
+      --green-dark: #4d735f;
+      --line: #eadfc8;
+      --text: #4d463b;
+      --muted: #817b70;
+      --orange: #d88b5d;
+      --pink: #f7e6e7;
+      --shadow: 0 16px 36px rgba(105, 82, 45, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+    }
+
+    .page {
+      width: min(760px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px 14px 34px;
+    }
+
+    .header {
+      padding: 20px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .bear {
+      width: 62px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+      border-radius: 21px;
+      background: var(--mint);
+      font-size: 34px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--green-dark);
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 16px 0;
+      padding: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 24px rgba(105, 82, 45, 0.1);
+    }
+
+    .tab-button {
+      min-height: 46px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--green-dark);
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .tab-button.active {
+      background: var(--mint);
+      box-shadow: inset 0 0 0 1px rgba(99, 140, 118, 0.12);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .link-card,
+    .diary-card,
+    .summary-card {
+      border-radius: 26px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .link-card {
+      padding: 20px;
+    }
+
+    .link-card h2,
+    .diary-card h2 {
+      margin: 0 0 10px;
+      color: var(--green-dark);
+      font-size: 22px;
+    }
+
+    .link-card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .section-note {
+      margin: -2px 0 16px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .open-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      border-radius: 18px;
+      background: var(--green);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 900;
+      box-shadow: 0 10px 18px rgba(102, 143, 120, 0.26);
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 68vh;
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: #fff;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-card {
+      padding: 18px;
+    }
+
+    .summary-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .summary-card strong {
+      display: block;
+      margin-top: 6px;
+      color: var(--orange);
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .summary-card small {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .diary-card {
+      padding: 22px;
+    }
+
+    .calorie-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fffdf8;
+      padding: 11px 13px;
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .field-wide,
+    .submit-button {
+      grid-column: 1 / -1;
+    }
+
+    .submit-button {
+      min-height: 52px;
+      border: 0;
+      border-radius: 18px;
+      background: var(--green);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 18px rgba(102, 143, 120, 0.26);
+    }
+
+    .records {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .empty {
+      border: 2px dashed #efd7d7;
+      border-radius: 20px;
+      background: #fff8f8;
+      color: #8a7772;
+      padding: 20px;
+      text-align: center;
+      font-weight: 800;
+      line-height: 1.6;
+    }
+
+    .record {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px 12px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fffdf8;
+      padding: 15px;
+    }
+
+    .record strong {
+      display: block;
+      color: var(--green-dark);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .record p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .record-kcal {
+      color: var(--orange);
+      font-size: 20px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .delete-button {
+      grid-column: 1 / -1;
+      justify-self: end;
+      border: 0;
+      background: var(--pink);
+      color: #a86161;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      h1 {
+        font-size: 26px;
+      }
+
+      .summary-grid,
+      .calorie-form,
+      .record {
+        grid-template-columns: 1fr;
+      }
+
+      .diary-card {
+        padding: 18px;
+      }
+
+      .preview-frame {
+        height: 64vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="bear" aria-hidden="true">🐻‍❄️</div>
+      <h1>健康食光日記</h1>
+      <p>記錄日常飲食與熱量變化，陪你養成穩定健康的補給習慣。</p>
+    </header>
+
+    <nav class="tabs" aria-label="功能切換">
+      <button class="tab-button active" type="button" data-tab="food">🥗 食光日記</button>
+      <button class="tab-button" type="button" data-tab="calorie">🔥 熱量記錄</button>
+    </nav>
+
+    <section id="foodPanel" class="panel active">
+      <div class="link-card">
+        <h2>食光日記</h2>
+        <p>查看每日飲食紀錄，掌握自己的飲食習慣與健康變化。</p>
+        <a class="open-link" href="https://lyw93.github.io/weibaobear-web/food/food-1.html">開啟食光日記</a>
+        <iframe
+          class="preview-frame"
+          title="食光日記預覽"
+          src="https://lyw93.github.io/weibaobear-web/food/food-1.html"
+        ></iframe>
+      </div>
+    </section>
+
+    <section id="caloriePanel" class="panel">
+      <section class="summary-grid" aria-label="今日摘要">
+        <div class="summary-card">
+          <span>今日總熱量</span>
+          <strong><span id="todayCalories">0</span></strong>
+          <small>kcal</small>
+        </div>
+        <div class="summary-card">
+          <span>今日紀錄</span>
+          <strong><span id="todayCount">0</span></strong>
+          <small>筆</small>
+        </div>
+      </section>
+
+      <section class="diary-card">
+        <h2>新增一筆飲食</h2>
+        <p class="section-note">按下新增後，飲食紀錄會自動保存，方便你回顧今天的攝取狀況。</p>
+
+        <form id="calorieForm" class="calorie-form">
+          <label class="field">
+            日期
+            <input id="foodDate" type="date" required>
+          </label>
+
+          <label class="field">
+            餐別
+            <select id="mealType" required>
+              <option value="">請選擇</option>
+              <option value="早餐">早餐</option>
+              <option value="午餐">午餐</option>
+              <option value="晚餐">晚餐</option>
+              <option value="點心">點心</option>
+              <option value="飲料">飲料</option>
+            </select>
+          </label>
+
+          <label class="field">
+            食物名稱
+            <input id="foodName" type="text" placeholder="例：雞腿便當" required>
+          </label>
+
+          <label class="field">
+            份量
+            <input id="foodAmount" type="text" placeholder="例：1 份、半碗、500ml">
+          </label>
+
+          <label class="field">
+            熱量 kcal
+            <input id="foodCalories" type="number" min="0" inputmode="numeric" placeholder="例：650" required>
+          </label>
+
+          <label class="field field-wide">
+            備註
+            <textarea id="foodNote" rows="2" placeholder="例：少飯、無糖、去冰"></textarea>
+          </label>
+
+          <button class="submit-button" type="submit">＋ 新增飲食紀錄</button>
+        </form>
+
+        <div id="calorieList" class="records"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const tabButtons = document.querySelectorAll(".tab-button");
+    const panels = {
+      food: document.getElementById("foodPanel"),
+      calorie: document.getElementById("caloriePanel")
+    };
+
+    tabButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const selected = button.dataset.tab;
+        tabButtons.forEach((item) => item.classList.toggle("active", item === button));
+        Object.entries(panels).forEach(([key, panel]) => {
+          panel.classList.toggle("active", key === selected);
+        });
+      });
+    });
+
+    const calorieForm = document.getElementById("calorieForm");
+    const calorieList = document.getElementById("calorieList");
+    const todayCalories = document.getElementById("todayCalories");
+    const todayCount = document.getElementById("todayCount");
+    const foodDate = document.getElementById("foodDate");
+    const storageKey = "weibaoxiongFoodCalories";
+
+    let calorieRecords = JSON.parse(localStorage.getItem(storageKey)) || [];
+
+    function getTodayText() {
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function saveCalorieRecords() {
+      localStorage.setItem(storageKey, JSON.stringify(calorieRecords));
+    }
+
+    function renderCalorieRecords() {
+      const today = getTodayText();
+      const todayRecords = calorieRecords.filter((record) => record.date === today);
+      const todayTotal = todayRecords.reduce((sum, record) => sum + Number(record.calories), 0);
+
+      todayCalories.textContent = todayTotal;
+      todayCount.textContent = todayRecords.length;
+
+      if (calorieRecords.length === 0) {
+        calorieList.innerHTML = '<div class="empty">還沒有飲食紀錄。<br>先新增一筆今天吃的食物吧！</div>';
+        return;
+      }
+
+      calorieList.innerHTML = calorieRecords.map((record, index) => `
+        <article class="record">
+          <div>
+            <strong>${record.mealType}｜${record.foodName}</strong>
+            <p>${record.date}・${record.foodAmount || "未填份量"}${record.foodNote ? `・${record.foodNote}` : ""}</p>
+          </div>
+          <div class="record-kcal">${record.calories} kcal</div>
+          <button class="delete-button" type="button" data-delete-index="${index}">刪除</button>
+        </article>
+      `).join("");
+    }
+
+    foodDate.value = getTodayText();
+    renderCalorieRecords();
+
+    calorieForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      calorieRecords.unshift({
+        date: foodDate.value,
+        mealType: document.getElementById("mealType").value,
+        foodName: document.getElementById("foodName").value.trim(),
+        foodAmount: document.getElementById("foodAmount").value.trim(),
+        calories: Number(document.getElementById("foodCalories").value),
+        foodNote: document.getElementById("foodNote").value.trim()
+      });
+
+      saveCalorieRecords();
+      calorieForm.reset();
+      foodDate.value = getTodayText();
+      renderCalorieRecords();
+    });
+
+    calorieList.addEventListener("click", (event) => {
+      const deleteIndex = event.target.dataset.deleteIndex;
+
+      if (deleteIndex === undefined) return;
+
+      calorieRecords.splice(Number(deleteIndex), 1);
+      saveCalorieRecords();
+      renderCalorieRecords();
+    });
+  </script>
+</body>
+</html>
